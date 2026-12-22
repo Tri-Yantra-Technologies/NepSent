@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+type: software
+title: "NepSent — Sentence embeddings for Nepali sentiment analysis"
+message: "Please cite the NCCI study for the benchmark and the versioned Kaggle dataset for the data. See citations.bib for both entries."
+repository-code: "https://github.com/Tri-Yantra-Technologies/NepSent"
+license: Apache-2.0
+authors:
+  - family-names: Adhikari
+    given-names: Abiral
+  - family-names: Wagle
+    given-names: Samir
+  - family-names: Khanal
+    given-names: Reewaj
+  - family-names: Manandhar
+    given-names: Prashant
+preferred-citation:
+  type: conference-paper
+  title: "Evaluating Sentence Embedding Models for Nepali Sentiment Analysis: A Comparative Study"
+  authors:
+    - family-names: Adhikari
+      given-names: Abiral
+    - family-names: Wagle
+      given-names: Samir
+    - family-names: Khanal
+      given-names: Reewaj
+    - family-names: Manandhar
+      given-names: Prashant
+  conference:
+    name: "National Conference on Computer Innovations (NCCI 2025)"
+    city: Dhulikhel
+    country: NP
+  year: 2025
+  url: "https://ncci.ku.edu.np/uploads/archive/1770519872205-KUSET_Evaluating_Sentence_Embedding_Models_for_Nepali_Sentiment_Analysis__A_Comparative_Study-Adam-First-man.pdf"
+references:
+  - type: dataset
+    title: "Sentiment Analysis Nepali Dataset"
+    authors:
+      - family-names: Wagle
+        given-names: Samir
+    version: "5"
+    year: 2025
+    url: "https://www.kaggle.com/datasets/sameerwagle/sentimentanalysisnepalidataset/versions/5"
