@@ -32,7 +32,7 @@ preferred-citation:
   year: 2025
   url: "https://ncci.ku.edu.np/uploads/archive/1770519872205-KUSET_Evaluating_Sentence_Embedding_Models_for_Nepali_Sentiment_Analysis__A_Comparative_Study-Adam-First-man.pdf"
 references:
-  - type: dataset
+  - type: data
     title: "Sentiment Analysis Nepali Dataset"
     authors:
       - family-names: Wagle
