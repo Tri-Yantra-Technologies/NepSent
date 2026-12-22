@@ -1,0 +1,13 @@
+embedding,head,accuracy_pct,precision_pos,precision_neg,recall_pos,recall_neg,f1_pos,f1_neg
+bge_m3,mlp,82.49,0.81,0.84,0.85,0.80,0.83,0.82
+labse,mlp,80.86,0.84,0.78,0.76,0.85,0.80,0.82
+e5_base,mlp,80.26,0.83,0.78,0.76,0.85,0.79,0.81
+distiluse,mlp,70.83,0.73,0.69,0.67,0.75,0.70,0.72
+bge_m3,residual,82.13,0.82,0.82,0.82,0.82,0.82,0.82
+labse,residual,80.63,0.81,0.80,0.80,0.82,0.80,0.81
+e5_base,residual,80.31,0.82,0.79,0.78,0.83,0.80,0.81
+distiluse,residual,70.75,0.72,0.70,0.69,0.73,0.70,0.71
+bge_m3,transformer,81.25,0.84,0.79,0.77,0.85,0.80,0.82
+e5_base,transformer,79.51,0.85,0.75,0.71,0.88,0.78,0.81
+labse,transformer,79.73,0.80,0.79,0.79,0.81,0.80,0.80
+distiluse,transformer,71.72,0.73,0.71,0.69,0.75,0.71,0.73

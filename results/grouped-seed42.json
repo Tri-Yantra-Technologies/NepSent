@@ -1,0 +1,46 @@
+{
+  "data": {
+    "dataset": "sameerwagle/sentimentanalysisnepalidataset",
+    "version": 5,
+    "source_sha256": "dca190a94d867f91bb7c49db694e5779315da8de69492c35cc29c0210b21dee6",
+    "samples_sha256": "44e1a99e176ac25789dd5ad89709cec591461e57a72bc44d5706acdac5b98511",
+    "split": "grouped",
+    "seed": 42,
+    "counts": {
+      "train": {
+        "negative": 24361,
+        "positive": 24670
+      },
+      "validation": {
+        "negative": 2746,
+        "positive": 2705
+      },
+      "test": {
+        "negative": 6940,
+        "positive": 6672
+      }
+    },
+    "distinct_texts": 68019,
+    "extra_split_memberships": 0
+  },
+  "seed": 42,
+  "max_epochs": 30,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "device": "cpu",
+  "heads": [
+    "mlp",
+    "residual",
+    "transformer"
+  ],
+  "embeddings": {
+    "bge_m3": "b0f0f091210ae2ca09e504b65c459583b0861b4fa14b15b027cffe1e5f4abb43",
+    "labse": "329b9535306f9dc188b641ed86b5a29e5f053b67fcc82576e63640a8529c22e4",
+    "e5_base": "41d9e89a1da31a2d41a08d2396b78dd07ccc9931de65611dc161a96dc0425a16",
+    "distiluse": "e280a3e996f0642fede1a39afcd541a088b20a6f7d6a61497fbcf45d3b128e75"
+  },
+  "python": "3.11.14",
+  "torch": "2.10.0",
+  "numpy": "2.4.2",
+  "scikit_learn": "1.8.0"
+}
