@@ -8,6 +8,12 @@
 
 All four authors contributed equally to this work. Department of Computer Science and Engineering, Kathmandu University, Dhulikhel, Nepal.
 
+## Develop with the team
+
+[Contributor guide and tasks](CONTRIBUTING.md) · [Team members](CONTRIBUTORS.md) · [Run the binary notebook](notebooks/NepSent.ipynb) · [Download the five dataset files](CONTRIBUTING.md#data-files)
+
+The guide includes a starting task for each contributor, links to source files, test commands and instructions for opening a pull request. All required inputs are available without access to the authors’ private accounts.
+
 ## Results
 
 ### Published comparison
@@ -159,7 +165,7 @@ The heads use Adam and binary cross-entropy with logits. Validation loss selects
 
 - [NCCI 2025 archive](https://ncci.ku.edu.np/archive/2025) and [paper PDF](https://ncci.ku.edu.np/uploads/archive/1770519872205-KUSET_Evaluating_Sentence_Embedding_Models_for_Nepali_Sentiment_Analysis__A_Comparative_Study-Adam-First-man.pdf) supply the study design and published results. The archive lists the paper under NCCI 2025. The PDF header reads December 2024. The citation below follows the conference archive.
 - [Samir Wagle’s Kaggle dataset](https://www.kaggle.com/datasets/sameerwagle/sentimentanalysisnepalidataset) supplies the versioned text, labels and frozen embeddings.
-- [NepSent notebook](https://www.kaggle.com/code/abiraladhikari/nepsent) · [Kaggle editor](https://www.kaggle.com/code/abiraladhikari/nepsent/edit) · [original GitHub project](https://github.com/abiral-adhikari/NepSent). These development sources may require access. They include earlier three-class experiments. Everything needed to run the binary comparison is available from this repository and the public dataset.
+- [NepSent notebook](https://www.kaggle.com/code/abiraladhikari/nepsent) · [Kaggle editor](https://www.kaggle.com/code/abiraladhikari/nepsent/edit) · [original GitHub project](https://github.com/abiral-adhikari/NepSent). The originals may require access. The [archived Kaggle notebook](notebooks/archive/nepsent-kaggle.ipynb) and [early embedding script](notebooks/archive/original_embeddings.py) are public here. For the binary comparison, use the [current notebook](notebooks/NepSent.ipynb) or the commands above.
 - [Tri-Yantra Technologies](https://github.com/Tri-Yantra-Technologies) maintains this implementation.
 
 ## Citation
