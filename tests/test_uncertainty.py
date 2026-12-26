@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from nepsent.data import checksum
-from nepsent.uncertainty import aligned_predictions
+from nepsent.uncertainty import accuracy_delta, aligned_predictions, interval, joint_counts
 
 
 class Pairing(unittest.TestCase):
@@ -29,3 +29,17 @@ class Pairing(unittest.TestCase):
                      ([3, 8], [1, 0], [0.5, 0.4], "validation")]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 self.align(*args)
+
+
+class Bootstrap(unittest.TestCase):
+    def test_identical_predictions_give_zero_interval(self):
+        y, p = np.array([0, 0, 1]), np.array([1, 0, 0])
+        counts = joint_counts(y, p, p, 250, 42)
+        self.assertEqual(interval(accuracy_delta(counts)), {"estimate": 0, "low": 0, "high": 0})
+
+    def test_gain_in_percentage_points_and_reproducible_draws(self):
+        y, p = np.array([0, 0, 1, 1]), np.array([0, 0, 1, 0])
+        counts = joint_counts(y, p, y, 250, 42)
+        np.testing.assert_array_equal(counts, joint_counts(y, p, y, 250, 42))
+        self.assertEqual(accuracy_delta(counts)[0], 25)
+        self.assertTrue((counts.sum(axis=1) == 4).all())

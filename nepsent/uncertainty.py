@@ -22,3 +22,25 @@ def aligned_predictions(folder, model, summary, ids, labels):
     if not np.array_equal(rows[order], ids) or not np.array_equal(y[order], labels):
         raise ValueError("Prediction IDs or labels differ from prepared rows")
     return (p[order] >= 0.5).astype(int)
+
+
+# The eight joint outcomes (label, baseline, challenger) are sufficient for both metrics.
+LABEL, BASE, OTHER = np.indices((2, 2, 2)).reshape(3, -1)
+
+
+def joint_counts(labels, baseline, other, repeats, seed):
+    codes = 4 * labels + 2 * baseline + other
+    observed = np.bincount(codes, minlength=8)
+    rng = np.random.default_rng(seed)
+    samples = rng.multinomial(len(codes), observed / len(codes), size=repeats)
+    return np.vstack([observed, samples])
+
+
+def accuracy_delta(counts):
+    gains = (OTHER == LABEL).astype(int) - (BASE == LABEL)
+    return 100 * (counts @ gains) / counts.sum(axis=1)
+
+
+def interval(values):
+    low, high = np.quantile(values[1:], [0.025, 0.975])
+    return {"estimate": float(values[0]), "low": float(low), "high": float(high)}
