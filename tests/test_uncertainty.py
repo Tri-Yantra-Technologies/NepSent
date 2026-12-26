@@ -1,0 +1,31 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from nepsent.data import checksum
+from nepsent.uncertainty import aligned_predictions
+
+
+class Pairing(unittest.TestCase):
+    def align(self, rows, labels, p, split="test"):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            path = folder / "bge_m3-mlp.npz"
+            np.savez(path, row_id=rows, label=labels, probability=p, seed=42, split=split,
+                     samples_sha256="fixture", embedding="bge_m3", head="mlp")
+            summary = {"data": {"samples_sha256": "fixture"}, "split": "test", "seed": 42,
+                       "predictions_sha256": {"bge_m3-mlp": checksum(path)}}
+            return aligned_predictions(folder, "bge_m3-mlp", summary, np.array([3, 8]), np.array([1, 0]))
+
+    def test_join_by_id_in_either_order(self):
+        np.testing.assert_array_equal(self.align([3, 8], [1, 0], [0.5, 0.1]),
+                                      self.align([8, 3], [0, 1], [0.1, 0.5]))
+
+    def test_reject_unmatched_pairs(self):
+        for args in [([3], [1], [0.5]), ([3, 3], [1, 0], [0.5, 0.4]),
+                     ([3, 8], [1, 1], [0.5, 0.4]), ([3, 8], [1, 0], [0.5, np.nan]),
+                     ([3, 8], [1, 0], [0.5, 0.4], "validation")]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.align(*args)
