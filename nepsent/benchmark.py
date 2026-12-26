@@ -93,8 +93,8 @@ def fit(x, y, parts, head, path, args):
     return {"best_epoch": best_epoch, "epochs_run": epoch, **score(y[test].cpu().numpy(), predicted)}
 
 
-def run(args):
-    ids, labels, split, manifest = read_prepared(args.dataset)
+def run(args, prepared=None):
+    ids, labels, split, manifest = prepared if prepared is not None else read_prepared(args.dataset)
     embeddings = list(EMBEDDINGS) if args.embedding == "all" else [args.embedding]
     heads = HEADS if args.head == "all" else (args.head,)
     device = torch.device(args.device)

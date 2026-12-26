@@ -145,7 +145,7 @@ Use `python -m nepsent --help`, `python -m nepsent prepare --help` or `python -m
 | `--source DIR` | Both | `data/kaggle` | Read or cache the versioned source files. |
 | `--dataset DIR` | Both | `data/binary` | Create this directory during preparation. Load it during training. |
 | `--offline` | Both | Off | Require local files and disable downloads. |
-| `--seed N` | Both | `42` | Set the split seed for preparation or the model and batch-order seed for training. Use a nonnegative 32-bit integer. |
+| `--seed N` | Both | `42` | Set the split seed for preparation or the model and batch-order seed for training. Use a nonnegative 32-bit integer. For training, pass `--seed 42 43 44` to reuse one split and create a separate `seed-N/` directory for each distinct seed under `--out`. A single seed writes directly to `--out`. |
 | `--split MODE` | Prepare | `grouped` | Group identical texts or use `row` for stratified random rows. |
 | `--embedding NAME` | Run | `bge_m3` | Choose `bge_m3`, `labse`, `e5_base`, `distiluse` or `all`. |
 | `--head NAME` | Run | `mlp` | Choose `mlp`, `residual`, `transformer` or `all`. |
