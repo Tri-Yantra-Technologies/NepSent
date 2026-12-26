@@ -1,8 +1,18 @@
 """Compare matched test predictions against the BGE-M3 MLP baseline."""
 
-import numpy as np
+import argparse
+import json
+from itertools import product
+from pathlib import Path
 
-from .data import checksum
+import numpy as np
+from scipy.stats import binomtest
+
+from . import HEADS
+from .data import EMBEDDINGS, checksum, read_prepared, text_groups
+
+BASELINE = "bge_m3-mlp"
+MODELS = [f"{e}-{h}" for e, h in product(EMBEDDINGS, HEADS)]
 
 
 def aligned_predictions(folder, model, summary, ids, labels):
@@ -67,3 +77,73 @@ def macro_f1_delta(counts):
         return result
 
     return macro(OTHER) - macro(BASE)
+
+
+def disagreement(labels, baseline, other):
+    gains = int(np.count_nonzero((baseline != labels) & (other == labels)))
+    losses = int(np.count_nonzero((baseline == labels) & (other != labels)))
+    n = gains + losses
+    p = binomtest(gains, n, p=0.5, alternative="two-sided").pvalue if n else 1.0
+    return {"gains": gains, "losses": losses, "p": float(p)}
+
+
+def holm(pvalues):
+    order = np.argsort(pvalues)
+    adjusted = np.zeros(len(order))
+    scaled = np.asarray(pvalues)[order] * np.arange(len(order), 0, -1)
+    adjusted[order] = np.minimum(1, np.maximum.accumulate(scaled))
+    return adjusted
+
+
+def compare(evaluation, dataset, repeats, seed):
+    ids, labels, parts, manifest = read_prepared(dataset)
+    info = json.loads((evaluation / "evaluation.json").read_text(encoding="utf-8"))
+    if info["data"] != manifest or info["split"] != "test":
+        raise ValueError("Expected test predictions on the supplied split")
+    if set(info["predictions_sha256"]) != set(MODELS):
+        raise ValueError("All 12 models are required for the fixed comparison family")
+    test = parts["test"]
+    groups = text_groups(dataset)[test]
+    y = labels[test]
+
+    def predict(model):
+        return aligned_predictions(evaluation, model, info, ids[test], y)
+
+    baseline = predict(BASELINE)
+    comparisons = {}
+    for model in MODELS:
+        if model == BASELINE:
+            continue
+        other = predict(model)
+        result = disagreement(y, baseline, other)
+        for unit, cluster in (("row", None), ("text", groups)):
+            counts = joint_counts(y, baseline, other, repeats, seed, cluster)
+            result[unit] = {"accuracy_pp": interval(accuracy_delta(counts)),
+                            "macro_f1": interval(macro_f1_delta(counts))}
+        comparisons[model] = result
+    adjusted = holm([row["p"] for row in comparisons.values()])
+    for row, p in zip(comparisons.values(), adjusted, strict=True):
+        row["p_holm"] = float(p)
+    return {"baseline": BASELINE, "training_seed": info["seed"], "samples_sha256": manifest["samples_sha256"],
+            "test_rows": len(test), "test_groups": len(np.unique(groups)), "bootstrap_seed": seed,
+            "draws": repeats, "confidence": 0.95, "comparisons": comparisons}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evaluation", type=Path, required=True, help="Full test replay directory")
+    parser.add_argument("--dataset", type=Path, default=Path("data/binary"), help="Prepared dataset")
+    parser.add_argument("--repeats", type=int, default=10000, help="Bootstrap draws per comparison (10000)")
+    parser.add_argument("--seed", type=int, default=42, help="Bootstrap RNG seed (42)")
+    parser.add_argument("--out", type=Path, required=True, help="New aggregate JSON file")
+    args = parser.parse_args()
+    if args.repeats < 2 or args.seed < 0:
+        parser.error("Use at least two draws and a nonnegative seed")
+    results = compare(args.evaluation, args.dataset, args.repeats, args.seed)
+    with args.out.open("x", encoding="utf-8") as stream:
+        json.dump(results, stream, indent=2, allow_nan=False)
+        stream.write("\n")
+
+
+if __name__ == "__main__":
+    main()

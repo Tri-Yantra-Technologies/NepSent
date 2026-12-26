@@ -5,7 +5,8 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from nepsent.data import checksum, text_groups
-from nepsent.uncertainty import accuracy_delta, aligned_predictions, interval, joint_counts, macro_f1_delta
+from nepsent.uncertainty import (accuracy_delta, aligned_predictions, disagreement, holm,
+                                  interval, joint_counts, macro_f1_delta)
 
 
 class Pairing(unittest.TestCase):
@@ -67,3 +68,15 @@ class Bootstrap(unittest.TestCase):
         counts[0, [0, 5]] = [2, 2]
         counts[1, 5] = 4
         np.testing.assert_allclose(macro_f1_delta(counts), [1 - 1 / 3, 0.5])
+
+
+class PairedTests(unittest.TestCase):
+    def test_exact_two_sided_and_all_agree(self):
+        y = np.zeros(10, int)
+        base = np.array([1] * 9 + [0])
+        self.assertEqual(disagreement(y, base, 1 - base),
+                         {"gains": 9, "losses": 1, "p": 22 / 1024})
+        self.assertEqual(disagreement(y, base, base)["p"], 1.0)
+
+    def test_holm_ties_monotonicity_and_original_order(self):
+        np.testing.assert_allclose(holm([0.2, 0.01, 0.01, 0.02, 1]), [0.4, 0.05, 0.05, 0.06, 1])
