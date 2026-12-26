@@ -6,8 +6,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import numpy as np
+
 from nepsent.__main__ import main
-from nepsent.experiments import seed_summary
+from nepsent.experiments import overlaps, seed_summary, split_sensitivity
 
 
 class TrainingSeeds(unittest.TestCase):
@@ -57,3 +59,21 @@ class SeedSummary(unittest.TestCase):
                       self.job(45, "nan")]:
             with self.subTest(other=other), self.assertRaises(ValueError):
                 seed_summary([first, other])
+
+    def test_shared_group_counts_and_unpaired_split_deltas(self):
+        summary = seed_summary([self.job(42, 81), self.job(43, 80)])
+        manifest = dict(self.meta["data"], split="row", samples_sha256="stratified")
+        self.root = self.root / "row"
+        self.root.mkdir()
+        row_run = self.job(42, 83, data=manifest)
+        groups = np.array([0, 0, 1, 2, 2, 3])
+        grouped = {"train": [0, 1], "validation": [2, 5], "test": [3, 4]}
+        row = {"train": [0, 2], "validation": [1, 3], "test": [4, 5]}
+        self.assertEqual(overlaps(row, groups), {"train_validation": 1, "train_test": 0, "validation_test": 1})
+        ids, labels = np.arange(6), np.arange(6) % 2
+        splits = [(ids, labels, grouped, summary["data"]), (ids, labels, row, manifest)]
+        with patch("nepsent.experiments.read_prepared", side_effect=splits), \
+                patch("nepsent.experiments.text_groups", return_value=groups):
+            result = split_sensitivity(summary, None, row_run, None)
+        self.assertEqual(result["row_minus_grouped"]["bge_m3-mlp"]["accuracy_pct"], 2)
+        self.assertFalse(any(result["shared_texts"]["grouped"].values()))
