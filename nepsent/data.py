@@ -124,6 +124,14 @@ def prepare(source, output, mode, seed, offline):
     print(json.dumps(manifest, indent=2))
 
 
+def text_groups(folder):
+    """Map identical strings to the same local ID, independent of CSV ordering."""
+    with (folder / "samples.csv").open(encoding="utf-8", newline="") as stream:
+        texts = [row["text"] for row in csv.DictReader(stream)]
+    groups = {text: i for i, text in enumerate(sorted(set(texts)))}
+    return np.array([groups[text] for text in texts])
+
+
 def read_prepared(folder):
     path = folder / "samples.csv"
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
