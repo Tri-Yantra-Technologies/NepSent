@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from nepsent.data import checksum, text_groups
-from nepsent.uncertainty import accuracy_delta, aligned_predictions, interval, joint_counts
+from nepsent.uncertainty import accuracy_delta, aligned_predictions, interval, joint_counts, macro_f1_delta
 
 
 class Pairing(unittest.TestCase):
@@ -60,3 +60,10 @@ class Bootstrap(unittest.TestCase):
             np.testing.assert_array_equal(text_groups(path.parent), groups[[1, 0, 2]])
             self.assertEqual(groups[1], groups[2])
             self.assertNotEqual(groups[0], groups[1])
+
+    def test_macro_f1_counts_an_absent_class_as_zero(self):
+        # Perfect predictions versus all negative, followed by a resample with only positives.
+        counts = np.zeros((2, 8), dtype=int)
+        counts[0, [0, 5]] = [2, 2]
+        counts[1, 5] = 4
+        np.testing.assert_allclose(macro_f1_delta(counts), [1 - 1 / 3, 0.5])

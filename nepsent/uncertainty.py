@@ -54,3 +54,16 @@ def accuracy_delta(counts):
 def interval(values):
     low, high = np.quantile(values[1:], [0.025, 0.975])
     return {"estimate": float(values[0]), "low": float(low), "high": float(high)}
+
+
+def macro_f1_delta(counts):
+    def macro(prediction):
+        result = np.zeros(len(counts))
+        for label in (0, 1):
+            tp = counts[:, (LABEL == label) & (prediction == label)].sum(axis=1)
+            denom = counts[:, LABEL == label].sum(axis=1) + counts[:, prediction == label].sum(axis=1)
+            # Each class contributes half its F1. A class with zero support and predictions contributes 0.
+            result += np.divide(tp, denom, out=np.zeros(len(counts)), where=denom != 0)
+        return result
+
+    return macro(OTHER) - macro(BASE)
