@@ -1,4 +1,5 @@
 import contextlib
+import csv
 import io
 import json
 import tempfile
@@ -9,6 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 from nepsent.__main__ import main
+from nepsent.data import checksum
 from nepsent.experiments import overlaps, seed_summary, split_sensitivity
 
 
@@ -77,3 +79,35 @@ class SeedSummary(unittest.TestCase):
             result = split_sensitivity(summary, None, row_run, None)
         self.assertEqual(result["row_minus_grouped"]["bge_m3-mlp"]["accuracy_pct"], 2)
         self.assertFalse(any(result["shared_texts"]["grouped"].values()))
+
+
+class PublishedResults(unittest.TestCase):
+    def test_comparison_estimates_match_public_tables(self):
+        folder = Path(__file__).resolve().parents[1] / "results"
+        paired = json.loads((folder / "paired-seed42.json").read_text())
+        study = json.loads((folder / "sensitivity.json").read_text())
+        self.assertEqual(paired["samples_sha256"], study["data"]["samples_sha256"])
+        self.assertEqual(len(paired["comparisons"]), 11)
+        self.assertEqual(study["n_seeds"], 3)
+        for seed, digest in study["results_sha256"].items():
+            path = folder / f"grouped-seed{seed}.csv"
+            self.assertEqual(checksum(path), digest)
+            with path.open(newline="") as file:
+                rows = list(csv.DictReader(file))
+            self.assertEqual(len(rows), 12)
+            for row in rows:
+                model = f"{row['embedding']}-{row['head']}"
+                for field in ("accuracy_pct", "macro_f1"):
+                    value = study["summary"][model][field]["by_seed"][seed]
+                    self.assertAlmostEqual(value, float(row[field]))
+        row_run = study["sensitivity"]
+        self.assertEqual(checksum(folder / "row-seed42.csv"), row_run["results_sha256"])
+        seed = str(paired["training_seed"])
+        base = study["summary"][paired["baseline"]]
+        for model, comparison in paired["comparisons"].items():
+            for field, key in (("accuracy_pct", "accuracy_pp"), ("macro_f1", "macro_f1")):
+                delta = study["summary"][model][field]["by_seed"][seed] - base[field]["by_seed"][seed]
+                for unit in ("row", "text"):
+                    self.assertAlmostEqual(delta, comparison[unit][key]["estimate"])
+            self.assertAlmostEqual(100 * (comparison["gains"] - comparison["losses"]) / paired["test_rows"],
+                                   comparison["text"]["accuracy_pp"]["estimate"])

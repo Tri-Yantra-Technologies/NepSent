@@ -46,6 +46,12 @@ BGE-M3 led every column again. The Transformer edged the MLP by 0.16 points with
 
 [Per-class metrics and confusion counts](results/grouped-seed42.csv) · [Run settings and checksums](results/grouped-seed42.json) · [Dataset card](docs/dataset.md)
 
+### How stable is the ranking?
+
+BGE-M3 led each classifier on average across three training seeds. Its MLP averaged **88.329%** accuracy and its Transformer **88.324%**. On seed 42 the Transformer gained 21 correct decisions over the MLP on 13,612 test rows. The 95% paired bootstrap interval for that difference spans **−0.220 to +0.529 percentage points** when repeated text is resampled together.
+
+[Statistical report](docs/statistics.md) · [Experiment index](docs/statistics.md#experiment-index) · [Run all 48 fits and replay checkpoints](docs/statistics.md#reproduce-the-analysis) · [Analysis flags](docs/statistics.md#analysis-options)
+
 ## Prepare the dataset
 
 Use Python 3.11. The commands below assume Bash on macOS or Linux. Run them from the repository root after cloning.
@@ -155,6 +161,8 @@ Use `python -m nepsent --help`, `python -m nepsent prepare --help` or `python -m
 | `--lr RATE` | Run | `0.001` | Positive initial learning rate for Adam. |
 | `--device NAME` | Run | `cpu` | Choose `cpu`, `cuda` for a supported NVIDIA GPU or `mps` for a supported Mac. |
 
+Use the [analysis commands and options](docs/statistics.md#analysis-options) for checkpoint replay, paired comparisons, seed variation and split sensitivity.
+
 ## Experiment design
 
 [Data preparation](nepsent/data.py) creates one shared split. The grouped protocol holds out 20% of distinct texts for testing and reserves 10% of the remaining groups for validation. The [training code](nepsent/benchmark.py) projects each frozen sentence vector to 128 features with ReLU and dropout of 0.3. The MLP then predicts a single logit. The residual head adds a two-layer skip block. The Transformer uses a single four-head encoder layer with a feed-forward width of 256 and a sequence length of one. Its attention cannot compare individual words.
@@ -165,7 +173,7 @@ The heads use Adam and binary cross-entropy with logits. Validation loss selects
 
 - [NCCI 2025 archive](https://ncci.ku.edu.np/archive/2025) and [paper PDF](https://ncci.ku.edu.np/uploads/archive/1770519872205-KUSET_Evaluating_Sentence_Embedding_Models_for_Nepali_Sentiment_Analysis__A_Comparative_Study-Adam-First-man.pdf) supply the study design and published results. The archive lists the paper under NCCI 2025. The PDF header reads December 2024. The citation below follows the conference archive.
 - [Samir Wagle’s Kaggle dataset](https://www.kaggle.com/datasets/sameerwagle/sentimentanalysisnepalidataset) supplies the versioned text, labels and frozen embeddings.
-- [NepSent notebook](https://www.kaggle.com/code/abiraladhikari/nepsent) · [Kaggle editor](https://www.kaggle.com/code/abiraladhikari/nepsent/edit) · [original GitHub project](https://github.com/abiral-adhikari/NepSent). The originals may require access. The [archived Kaggle notebook](notebooks/archive/nepsent-kaggle.ipynb) and [early embedding script](notebooks/archive/original_embeddings.py) are public here. For the binary comparison, use the [current notebook](notebooks/NepSent.ipynb) or the commands above.
+- [NepSent notebook](https://www.kaggle.com/code/abiraladhikari/nepsent) · [Kaggle editor](https://www.kaggle.com/code/abiraladhikari/nepsent/edit) · [original GitHub project](https://github.com/abiral-adhikari/NepSent). The originals may require access. The [source history](notebooks/archive/README.md) documents the imported code and its dates. The [archived Kaggle notebook](notebooks/archive/nepsent-kaggle.ipynb) and [early embedding script](notebooks/archive/original_embeddings.py) are public here. For the binary comparison, use the [current notebook](notebooks/NepSent.ipynb) or the commands above.
 - [Tri-Yantra Technologies](https://github.com/Tri-Yantra-Technologies) maintains this implementation.
 
 ## Citation

@@ -8,12 +8,12 @@ Start with the [public repository](https://github.com/Tri-Yantra-Technologies/Ne
 
 | Contributor | Start here | What to open first | Required locally |
 |---|---|---|---|
-| [Abiral Adhikari](#abiral-adhikari) | A07 · restore a classifier | [Training and checkpoints](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/benchmark.py#L61-L94) | Prepared split and one local checkpoint |
+| [Abiral Adhikari](#abiral-adhikari) | A01–A20 · review results | [Training and checkpoints](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/benchmark.py#L61-L94) | Prepared split and one local checkpoint |
 | [Samir Wagle](#samir-wagle) | S01 · audit class codes | [Source CSV reader](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/data.py#L68-L86) | Source CSV only |
 | [Reewaj Khanal](#reewaj-khanal) | R01 · inventory embeddings | [Matrix names and sizes](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/data.py#L15-L33) | Four embedding files, no training |
 | [Prashant Manandhar](#prashant-manandhar) | P01 · parse both results tables | [Published CSV](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/results/paper-table-2.csv) and [rerun CSV](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/results/grouped-seed42.csv) | A clone is enough |
 
-These are proposed next steps. The four workstreams can start independently. The commands under **First check** run against the existing code. Files marked **Create** are the contributor’s deliverables.
+The benchmark and statistical report are available. The three follow-up workstreams can start independently. The commands under **First check** run against the existing code. Files marked **Create** are the contributor’s deliverables.
 
 ## Sources
 
@@ -50,7 +50,7 @@ python -m unittest discover -s tests -v
 python -m nepsent --help
 ```
 
-The benchmark revision has seven offline tests. Expect `OK`. In a new terminal, return to `NepSent` and run `source .venv/bin/activate`. For data preparation alone, [requirements-data.txt](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/requirements-data.txt) is enough. Use the [full dependencies](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/requirements.txt) for the tests and training.
+The offline tests cover data, training, evaluation and aggregate results. Expect `OK`. In a new terminal, return to `NepSent` and run `source .venv/bin/activate`. For data preparation alone, [requirements-data.txt](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/requirements-data.txt) is enough. Use the [full dependencies](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/requirements.txt) for the tests and training.
 
 ### Optional notebook setup
 
@@ -151,33 +151,17 @@ python -m nepsent run --dataset data/row --embedding all --head all --out runs/r
 
 ## Abiral Adhikari
 
-**Start at A07.** Create `nepsent/evaluate.py`, `nepsent/uncertainty.py`, `tests/test_evaluate.py` and `docs/statistics.md`. Work on `abiral/paired-evaluation`. Reewaj reviews model comparisons. Use the [classifier constructor](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/benchmark.py#L17-L38), [scoring functions](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/nepsent/benchmark.py#L40-L59) and [checkpoint test](https://github.com/Tri-Yantra-Technologies/NepSent/blob/d68c837dacbb93d5c86a8fe644007da871c323b8/tests/test_nepsent.py#L68-L87).
+**Benchmark and analysis delivered.** [Statistical report](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md) · [experiment index](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md#experiment-index) · [analysis flags](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md#analysis-options)
 
-**First check** after running the one-epoch command. This verifies that the existing checkpoint can be opened. A07 adds the checks for incompatible weights, source files and manifests.
+**First check** after the [one-epoch run](#run-the-experiments). This verifies the checkpoint, computes test predictions and checks the scores against the training record.
 
 ```bash
-python - <<'PY'
-from pathlib import Path
-import json, torch
-from nepsent.benchmark import Classifier
-from nepsent.data import EMBEDDINGS, read_prepared
-
-run = Path("runs/smoke")
-meta = json.loads((run / "run.json").read_text())
-assert meta["data"] == read_prepared(Path("data/binary"))[3]
-model = Classifier(EMBEDDINGS["bge_m3"][2], "mlp")
-model.load_state_dict(torch.load(run / "bge_m3-mlp.pt", map_location="cpu", weights_only=True))
-print("Loaded BGE-M3 MLP")
-PY
+python -m nepsent.evaluate --run runs/smoke --split test --out runs/smoke-replay
 ```
 
-**Delivery sequence** · A07–A10 produce a local evaluator and matched prediction pairs. A11–A15 implement uncertainty checks. Agree on group IDs with Samir before A12. A16–A18 compare seeds and split choices. A19–A20 combine the reviewed findings into a single report and index.
+For a full comparison, follow the [reproduction commands](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md#reproduce-the-analysis). The [evaluator](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/nepsent/evaluate.py) writes local row-level files. Keep them under `runs/`. The [paired comparisons](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/nepsent/uncertainty.py) and [seed summary](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/nepsent/experiments.py) publish aggregate results. Future independent audits can use [the grouping helper](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/nepsent/data.py) and the [reference confusion counts](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/results/grouped-seed42.csv).
 
-Proposed entry point after A09 is `python -m nepsent.evaluate --run runs/comparison --dataset data/binary --split test --out runs/evaluation`. Keep private row outputs in `runs/evaluation`. Expose aggregate confusion counts for Prashant. For seeds 43 and 44, change the **training** seed and output path while reusing `data/binary`.
-
-The six completed entries identify the benchmark revision. The remaining entries are proposed work.
-
-| ID | Proposed or completed change | Evidence or acceptance check |
+| ID | Change | Evidence or acceptance check |
 |---|---|---|
 | A01 | Prepare v5 data and align vectors | [Completed b9a1be2](https://github.com/Tri-Yantra-Technologies/NepSent/commit/b9a1be23623f0486b7475352cf39720e3ab5deaf) |
 | A02 | Implement training and validation-based selection | [Completed e77a9dd](https://github.com/Tri-Yantra-Technologies/NepSent/commit/e77a9ddd1edaa4a771f19d5ac549c2a784568608) |
@@ -185,20 +169,20 @@ The six completed entries identify the benchmark revision. The remaining entries
 | A04 | Add paper and dataset citation metadata | [Completed 2f90597](https://github.com/Tri-Yantra-Technologies/NepSent/commit/2f90597784453b139fd6da68810de6ed99cdd90f) |
 | A05 | Publish the reproduction and reuse guide | [Completed f9db1ec](https://github.com/Tri-Yantra-Technologies/NepSent/commit/f9db1ec45741e64d18a1b61442ebd83b4207d8b6) |
 | A06 | Validate the Kaggle reference against CFF 1.2 | [Completed d68c837](https://github.com/Tri-Yantra-Technologies/NepSent/commit/d68c837dacbb93d5c86a8fe644007da871c323b8) |
-| A07 | Restore saved heads against a verified dataset | Infer width and head from the run record. Test a CPU round trip and reject mismatched weights or sample hashes before inference. |
-| A08 | Export local validation probabilities | Save only row ID, label, probability and run keys. Confirm unique IDs, finite values and no test rows. |
-| A09 | Evaluate saved checkpoints on the untouched test set | Recompute all 12 confusion matrices. Compare with the recorded metrics to rounding tolerance. |
-| A10 | Join two predictions by sample identity | Shuffled inputs give identical pairs. Missing rows, duplicate IDs or divergent labels must fail. |
-| A11 | Implement paired bootstrap intervals for accuracy differences | Resample matched examples together. Identical predictions give a zero-width interval at zero. |
-| A12 | Bootstrap repeated comments as groups | Reuse S05 group definitions. Check every copy of a repeated text moves together. |
-| A13 | Estimate macro-F1 differences under resampling | Check a hand-computed fixture including a resample with a missing class. Keep class order fixed. |
-| A14 | Implement an exact paired disagreement test | Confirm the two-sided result on a known discordance table and the all-agree case. |
-| A15 | Adjust for multiple comparisons | Define the baseline comparisons in advance and test Holm adjustment on tied p-values. |
-| A16 | Add a multi-seed runner with a fixed data split | Use training seeds 42, 43 and 44 on one manifest. Ensure every run gets a unique output path. |
-| A17 | Summarize seed variation separately from sampling uncertainty | Reject mixed sample hashes. Report mean, sample standard deviation and seed count per pair. |
-| A18 | Measure sensitivity to split choice | Compare grouped and stratified rows with fixed training settings. Use S09 overlap counts and avoid paired testing across different test sets. |
-| A19 | Write the statistical comparison report | Include interval definitions, exact sample sizes and uncertainty around the BGE-M3 classifier gap. Link Prashant’s plots. |
-| A20 | Publish an audited experiment index | Link each accepted report, command, manifest and revision. Verify all paths from a fresh checkout. |
+| A07 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/d37fc90823733264886ccc2660fb7a88f28ebe54) · Restore saved heads against a verified dataset | Infer width and head from the run record. Test a CPU round trip and reject mismatched weights or sample hashes before inference. |
+| A08 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/1ae64a5e299e7063beb6475f9008cb6eb9ae8a61) · Export local validation probabilities | Save only row ID, label, probability and run keys. Confirm unique IDs, finite values and no test rows. |
+| A09 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/1ae64a5e299e7063beb6475f9008cb6eb9ae8a61) · Evaluate saved checkpoints on the untouched test set | Recompute all 12 confusion matrices. Compare with the recorded metrics to rounding tolerance. |
+| A10 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/179099cab03c0d085f88161c063515241bee36f8) · Join two predictions by sample identity | Shuffled inputs give identical pairs. Missing rows, duplicate IDs or divergent labels must fail. |
+| A11 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/ac4b346d05f7d815a3be3cfb0dd7d073da442ef3) · Implement paired bootstrap intervals for accuracy differences | Resample matched examples together. Identical predictions give a zero-width interval at zero. |
+| A12 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/bb98a491a6916975a2246a02c67172ced7771a69) · Bootstrap repeated comments as groups | Use the exact-text definition shared with S05. Check every copy of a repeated text moves together. |
+| A13 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/1369dee1c79fb62e42470442b2d7c65b93731906) · Estimate macro-F1 differences under resampling | Check a hand-computed fixture including a resample with a missing class. Keep class order fixed. |
+| A14 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/dc073cf0f4e7a59456aad348b9ce8621a39332ee) · Implement an exact paired disagreement test | Confirm the two-sided result on a known discordance table and the all-agree case. |
+| A15 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/dc073cf0f4e7a59456aad348b9ce8621a39332ee) · Adjust for multiple comparisons | Define the baseline comparisons in advance and test Holm adjustment on tied p-values. |
+| A16 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/d4ab51339acdf3c17ebb169d02d0f0adaff6f674) · Add a multi-seed runner with a fixed data split | Use training seeds 42, 43 and 44 on one manifest. Ensure every run gets a unique output path. |
+| A17 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/c152921510ccf2ec5a5957fe414e603d047bbd2a) · Summarize seed variation separately from sampling uncertainty | Reject mixed sample hashes. Report mean, sample standard deviation and seed count per pair. |
+| A18 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/9ae8957d57c6a566f32eb80a971360a75114cba2) · Measure sensitivity to split choice | Compare grouped and stratified rows with fixed training settings. Report pairwise overlap counts for S09 review and avoid paired testing across different test sets. |
+| A19 | [Statistical comparison report](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md) | Includes interval definitions, exact sample sizes and the BGE-M3 classifier gap. Link P06–P09 figures when available. |
+| A20 | [Experiment index](https://github.com/Tri-Yantra-Technologies/NepSent/blob/main/docs/statistics.md#experiment-index) | Includes current commands, results, manifests and code revisions. P19 remains an independent check. |
 
 ## Samir Wagle
 
@@ -346,11 +330,11 @@ Proposed entry point after P04 is `python -m nepsent.report --paper results/pape
 
 | When | What to exchange | Who can proceed |
 |---|---|---|
-| S05 | Local grouping function, a synthetic fixture and its behavior on reordered rows | Abiral can implement A12. Reewaj can reuse the same grouping rule. |
-| S09 | Pairwise overlap counts for the grouped and stratified splits | Abiral can interpret A18 without conflating duplicates and split size. |
-| A09 | Confusion counts, split hash and a sample aggregate record | Prashant can verify P03 and P09 against an independent run. |
+| S05 | Local grouping function, a synthetic fixture and its behavior on reordered rows | Compare against the grouping helper used in A12. Reewaj can reuse the same rule. |
+| S09 | Pairwise overlap counts for the grouped and stratified splits | Independently check the three overlap counts in A18 for both splits. |
+| A09 | [Code](https://github.com/Tri-Yantra-Technologies/NepSent/commit/1ae64a5e299e7063beb6475f9008cb6eb9ae8a61) · Confusion counts, split hash and a sample aggregate record | Prashant can verify P03 and P09 against an independent run. |
 | R03 and R13 | Alignment evidence and probe metrics with the same split hash | Abiral can distinguish feature alignment from classifier effects. |
-| P06–P09 and P19 | Figure links and independent measurement notes | Abiral can finish A19–A20 after the other reports are reviewed. |
+| P06–P09 and P19 | Figure links and independent measurement notes | Link the reviewed figures and independent results from the experiment index. |
 
 ## Send a pull request
 

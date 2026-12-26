@@ -8,11 +8,11 @@ Team TYT · Department of Computer Science and Engineering, Kathmandu University
 
 ## Current development plan
 
-These are proposed follow-up assignments. The [contributor guide](CONTRIBUTING.md) includes sources, setup, checkpoints, acceptance checks and review instructions.
+The statistics report is available below. The other assignments describe planned follow-up work. The [contributor guide](CONTRIBUTING.md) includes sources, setup, checkpoints, acceptance checks and review instructions.
 
-| Contributor | Workstream | First task |
+| Contributor | Workstream | Report or first task |
 |---|---|---|
-| [Abiral Adhikari](https://github.com/abiral-adhikari) | Benchmark evaluation and uncertainty | [A07 · Verify saved classifiers](CONTRIBUTING.md#abiral-adhikari) |
+| [Abiral Adhikari](https://github.com/abiral-adhikari) | Benchmark evaluation and uncertainty | [A01–A20 · Statistical report and index](docs/statistics.md) |
 | [Samir Wagle](https://github.com/SamirWagle) | Dataset integrity and reuse | [S01 · Check source class codes](CONTRIBUTING.md#samir-wagle) |
 | [Reewaj Khanal](https://github.com/reewajkhanalrk10) | Embedding integrity and diagnostics | [R01 · Inventory frozen matrices](CONTRIBUTING.md#reewaj-khanal) |
 | [Prashant Manandhar](https://github.com/Eemayas) | Reporting and independent replication | [P01 · Parse the two result tables](CONTRIBUTING.md#prashant-manandhar) |
