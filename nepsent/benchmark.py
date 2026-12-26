@@ -11,7 +11,7 @@ from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_f
 from torch import nn
 
 from . import HEADS
-from .data import CHECKSUMS, EMBEDDINGS, features, read_prepared
+from .data import CHECKSUMS, EMBEDDINGS, checksum, features, read_prepared
 
 
 class Classifier(nn.Module):
@@ -102,7 +102,7 @@ def run(args, prepared=None):
     y = torch.as_tensor(labels, dtype=torch.float32, device=device)
     args.out.mkdir(parents=True, exist_ok=False)
     metadata = {
-        "data": manifest, "seed": args.seed, "max_epochs": args.epochs,
+        "data": manifest, "seed": args.seed, "max_epochs": args.epochs, "weights_sha256": {},
         "batch_size": args.batch_size, "learning_rate": args.lr, "device": str(device),
         "heads": heads, "embeddings": {name: CHECKSUMS[EMBEDDINGS[name][0]] for name in embeddings},
         "python": platform.python_version(), "torch": str(torch.__version__),
@@ -117,6 +117,7 @@ def run(args, prepared=None):
                 name = f"{embedding}-{head}"
                 print(f"Training {name}", flush=True)
                 result = fit(x, y, parts, head, args.out / f"{name}.pt", args)
+                metadata["weights_sha256"][name] = checksum(args.out / f"{name}.pt")
                 row = {"embedding": embedding, "head": head, **result}
                 if writer is None:
                     writer = csv.DictWriter(file, fieldnames=list(row), lineterminator="\n")
@@ -126,3 +127,4 @@ def run(args, prepared=None):
                 print(f"{name}  accuracy {result['accuracy_pct']:.2f}%  macro-F1 {result['macro_f1']:.4f}",
                       flush=True)
             del x
+    (args.out / "run.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
