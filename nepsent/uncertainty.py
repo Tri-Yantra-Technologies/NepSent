@@ -28,11 +28,21 @@ def aligned_predictions(folder, model, summary, ids, labels):
 LABEL, BASE, OTHER = np.indices((2, 2, 2)).reshape(3, -1)
 
 
-def joint_counts(labels, baseline, other, repeats, seed):
+def joint_counts(labels, baseline, other, repeats, seed, groups=None):
     codes = 4 * labels + 2 * baseline + other
     observed = np.bincount(codes, minlength=8)
     rng = np.random.default_rng(seed)
-    samples = rng.multinomial(len(codes), observed / len(codes), size=repeats)
+    if groups is None:
+        samples = rng.multinomial(len(codes), observed / len(codes), size=repeats)
+    else:
+        if groups.shape != codes.shape:
+            raise ValueError("Expected one group per prediction")
+        _, index = np.unique(groups, return_inverse=True)
+        grouped = np.zeros((index.max() + 1, 8), dtype=int)
+        np.add.at(grouped, (index, codes), 1)
+        # Draw complete groups. Combining identical count vectors saves a large samples × groups array.
+        profiles, freq = np.unique(grouped, axis=0, return_counts=True)
+        samples = rng.multinomial(len(grouped), freq / len(grouped), size=repeats) @ profiles
     return np.vstack([observed, samples])
 
 

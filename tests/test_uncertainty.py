@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from nepsent.data import checksum
+from nepsent.data import checksum, text_groups
 from nepsent.uncertainty import accuracy_delta, aligned_predictions, interval, joint_counts
 
 
@@ -43,3 +43,20 @@ class Bootstrap(unittest.TestCase):
         np.testing.assert_array_equal(counts, joint_counts(y, p, y, 250, 42))
         self.assertEqual(accuracy_delta(counts)[0], 25)
         self.assertTrue((counts.sum(axis=1) == 4).all())
+
+    def test_cluster_draws_keep_conflicting_copies_together(self):
+        y = np.array([0, 1, 0])
+        groups = np.array([12, 12, 19])
+        counts = joint_counts(y, y, np.array([1, 0, 0]), 250, 42, groups)
+        self.assertEqual(set(counts.sum(axis=1)), {2, 3, 4})
+        np.testing.assert_array_equal(counts[:, 1], counts[:, 6])
+
+    def test_group_ids_are_stable_under_reordering(self):
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "samples.csv"
+            path.write_text("text\nb\na\na\n")
+            groups = text_groups(path.parent)
+            path.write_text("text\na\nb\na\n")
+            np.testing.assert_array_equal(text_groups(path.parent), groups[[1, 0, 2]])
+            self.assertEqual(groups[1], groups[2])
+            self.assertNotEqual(groups[0], groups[1])
